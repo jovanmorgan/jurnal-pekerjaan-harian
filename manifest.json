@@ -1,0 +1,10 @@
+{
+  "name": "RKH VoiceFlow — Jovan (GST Denpasar)",
+  "short_name": "RKH Jovan",
+  "description": "Aplikasi pencatat alur kerja harian berbasis suara yang terhubung langsung ke Google Sheet Jovan.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "lang": "id"
+}
