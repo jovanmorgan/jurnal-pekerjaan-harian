@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-28T23:52:54+08:00",
+  "categories": [
+    {
+      "id": "cat-kopekin-box-simcard",
+      "name": "Kopekin box simcard",
+      "subject": "kopek box simcard",
+      "keywords": [
+        "kopek",
+        "mengopek",
+        "box",
+        "simcard"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-menyiapkan-list-top-up",
+      "name": "Menyiapkan list top up",
+      "subject": "siapkan topup list",
+      "keywords": [
+        "siapkan",
+        "list",
+        "daftar",
+        "top up",
+        "topup"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-cek-stok-top-up-box",
+      "name": "Cek stok & top up box",
+      "subject": "cek topup box stok",
+      "keywords": [
+        "cek",
+        "stok",
+        "top up",
+        "box",
+        "simcard",
+        "topup"
+      ],
+      "usageCount": 8,
+      "lastUsedAt": "2026-11-28T23:52:54+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-pengecekan-kuota-simbank",
+      "name": "Pengecekan kuota simbank",
+      "subject": "cek kuota simbank",
+      "keywords": [
+        "cek",
+        "pengecekan",
+        "kuota",
+        "simbank",
+        "burn"
+      ],
+      "usageCount": 8,
+      "lastUsedAt": "2026-11-28T23:52:54+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-pencabutan-simcard",
+      "name": "Pencabutan simcard",
+      "subject": "cabut simcard",
+      "keywords": [
+        "cabut",
+        "mencabut",
+        "pencabutan",
+        "unmounting",
+        "simcard",
+        "kartu"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-pemasangan-simcard",
+      "name": "Pemasangan simcard",
+      "subject": "pasang simcard",
+      "keywords": [
+        "pasang",
+        "memasang",
+        "pemasangan",
+        "mounting",
+        "simcard",
+        "kartu"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-cek-kesesuaian-simbank-sheet",
+      "name": "Cek kesesuaian simbank & sheet",
+      "subject": "cek crosscheck sheet simbank",
+      "keywords": [
+        "sesuai",
+        "kesesuaian",
+        "cocok",
+        "cross-check",
+        "simbank",
+        "sheet",
+        "cek",
+        "crosscheck"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-registrasi-simcard",
+      "name": "Registrasi simcard",
+      "subject": "registrasi simcard",
+      "keywords": [
+        "registrasi",
+        "meregistrasi",
+        "daftar",
+        "simcard",
+        "kartu"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-sortir-simcard-cangkang",
+      "name": "Sortir simcard ke cangkang",
+      "subject": "sortir cangkang simcard",
+      "keywords": [
+        "sortir",
+        "menyortir",
+        "cangkang",
+        "iccid",
+        "msisdn",
+        "simcard"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-monitoring-ucloudlink-bms",
+      "name": "Monitoring uCloudlink BMS",
+      "subject": "monitoring bms",
+      "keywords": [
+        "monitoring",
+        "memantau",
+        "pantau",
+        "bms",
+        "ucloudlink"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-troubleshooting-chip-undetected",
+      "name": "Troubleshooting chip undetected",
+      "subject": "troubleshoot chip undetected",
+      "keywords": [
+        "troubleshoot",
+        "undetected",
+        "error",
+        "kuningan",
+        "contact cleaner",
+        "chip"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-perawatan-5r-ruang-simbank",
+      "name": "Perawatan & 5R ruang simbank",
+      "subject": "perawatan ruang simbank",
+      "keywords": [
+        "5r",
+        "bersihkan",
+        "kebersihan",
+        "perawatan",
+        "ruang",
+        "simbank"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-handover-shift",
+      "name": "Handover shift",
+      "subject": "handover shift",
+      "keywords": [
+        "handover",
+        "serah terima",
+        "shift"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-rekap-laporan-harian",
+      "name": "Rekap laporan harian",
+      "subject": "rekap laporan",
+      "keywords": [
+        "rekap",
+        "laporan",
+        "harian",
+        "rkh"
+      ],
+      "usageCount": 0,
+      "lastUsedAt": "2026-11-28T23:36:58+08:00",
+      "source": "default"
+    },
+    {
+      "id": "cat-dc12439b26",
+      "name": "Saya mengaktifkan simbank lokasi tujuan",
+      "subject": "lokasi mengaktifkan saya simbank tujuan",
+      "keywords": [
+        "lokasi",
+        "mengaktifkan",
+        "saya",
+        "simbank",
+        "tujuan"
+      ],
+      "usageCount": 8,
+      "lastUsedAt": "2026-11-28T23:52:54+08:00",
+      "source": "ai"
+    },
+    {
+      "id": "cat-a69f12a24c",
+      "name": "Saya mengkopekin chip dari simcard",
+      "subject": "mengkopekin saya simcard",
+      "keywords": [
+        "mengkopekin",
+        "saya",
+        "simcard"
+      ],
+      "usageCount": 8,
+      "lastUsedAt": "2026-11-28T23:52:54+08:00",
+      "source": "ai"
+    },
+    {
+      "id": "cat-2d8cb2ce16",
+      "name": "Pengecekan chip yang tidak terdeteksi",
+      "subject": "cek simcard terdeteksi tidak",
+      "keywords": [
+        "cek",
+        "simcard",
+        "terdeteksi",
+        "tidak"
+      ],
+      "usageCount": 8,
+      "lastUsedAt": "2026-11-28T23:52:54+08:00",
+      "source": "ai"
+    }
+  ]
+}

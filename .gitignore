@@ -3,4 +3,10 @@ Thumbs.db
 *.log
 .env
 .env.local
+local_config.json
+credentials.json
+token.json
+.certs/
+__pycache__/
+*.pyc
 node_modules/

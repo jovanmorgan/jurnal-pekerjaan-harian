@@ -4,7 +4,7 @@
  * format jam (HH.MM-HH.MM), serta distribusi alur jam & jeda ISOMA.
  */
 
-import { DEFAULT_JOVAN_SCHEDULE } from './config.js';
+import { DEFAULT_JOVAN_SCHEDULE } from './config.js?v=20261127d';
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
@@ -209,4 +209,128 @@ export function distributeWorkflowTimes(items, shiftInfo, includeIsoma = true) {
   }
 
   return result;
+}
+
+/**
+ * Konversi total menit ke format input HTML time ("08:30").
+ */
+export function minutesToInputTime(totalMinutes) {
+  const safe = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMinutes)));
+  const hh = String(Math.floor(safe / 60)).padStart(2, '0');
+  const mm = String(safe % 60).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+/**
+ * Parse string rentang jam seperti "08.00-10.30" atau "08:00 - 10:30" menjadi { startMin, endMin }.
+ */
+export function parseJamRange(jamStr) {
+  if (!jamStr) return null;
+  const parts = String(jamStr).trim().split(/\s*-\s*/);
+  if (parts.length < 2) return null;
+  const startMin = timeToMinutes(parts[0]);
+  const endMin = timeToMinutes(parts[1]);
+  if (startMin === null || endMin === null) return null;
+  return { startMin, endMin };
+}
+
+/**
+ * Label durasi singkat dari string jam, misal "2j 30m" atau "45m".
+ */
+export function getDurationLabel(jamStr) {
+  const parsed = parseJamRange(jamStr);
+  if (!parsed || parsed.endMin <= parsed.startMin) return '';
+  const diff = parsed.endMin - parsed.startMin;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  if (h > 0 && m > 0) return `${h}j ${m}m`;
+  if (h > 0) return `${h}j`;
+  return `${m}m`;
+}
+
+/**
+ * Mengubah jam satu baris dan (opsional) menggeser baris-baris berikutnya secara berurutan.
+ */
+export function applyRowTimeEdit(items, rowIndex, newStartMin, newEndMin, cascadeNext = true) {
+  const updated = items.map(it => ({ ...it }));
+  if (!updated[rowIndex]) return updated;
+
+  updated[rowIndex].jam = formatDotRange(newStartMin, newEndMin);
+  if (!cascadeNext) return updated;
+
+  let cursor = newEndMin;
+  for (let i = rowIndex + 1; i < updated.length; i++) {
+    const parsed = parseJamRange(updated[i].jam);
+    const dur = parsed && parsed.endMin > parsed.startMin ? (parsed.endMin - parsed.startMin) : 30;
+
+    if (updated[i].isIsoma) {
+      if (parsed && cursor <= parsed.startMin) {
+        cursor = parsed.endMin;
+        continue;
+      }
+      if (parsed && cursor < parsed.endMin) {
+        cursor = parsed.endMin;
+        continue;
+      }
+      const endM = Math.min(23 * 60 + 59, cursor + dur);
+      updated[i].jam = formatDotRange(cursor, endM);
+      cursor = endM;
+      continue;
+    }
+
+    // Jika di bawah ada ISOMA tetap, jaga agar aktivitas tidak menabrak jam ISOMA
+    const nextIsoma = updated.slice(i + 1).find(x => x.isIsoma);
+    const nextIsomaParsed = nextIsoma ? parseJamRange(nextIsoma.jam) : null;
+    if (nextIsomaParsed) {
+      if (cursor >= nextIsomaParsed.startMin && cursor < nextIsomaParsed.endMin) {
+        cursor = nextIsomaParsed.endMin;
+      } else if (cursor < nextIsomaParsed.startMin && cursor + dur > nextIsomaParsed.startMin) {
+        const spaceBefore = nextIsomaParsed.startMin - cursor;
+        if (spaceBefore >= 15) {
+          updated[i].jam = formatDotRange(cursor, nextIsomaParsed.startMin);
+          cursor = nextIsomaParsed.startMin;
+          continue;
+        }
+        cursor = nextIsomaParsed.endMin;
+      }
+    }
+
+    const endM = Math.min(23 * 60 + 59, cursor + dur);
+    updated[i].jam = formatDotRange(cursor, endM);
+    cursor = endM;
+  }
+
+  return updated;
+}
+
+/**
+ * Mengembalikan pola baku 7 slot waktu kerja (+ 1 ISOMA opsional) sesuai Shift 1 atau Shift 2 Jovan.
+ */
+export function getSevenSlotTemplate(shiftInfo, includeIsoma = true) {
+  const isShift2 = shiftInfo?.activeType === 'SHIFT 2';
+  const isomaSlot = `${String(shiftInfo?.isomaStart || (isShift2 ? '18:00' : '12:00')).replace(':', '.')}-${String(shiftInfo?.isomaEnd || (isShift2 ? '19:00' : '13:00')).replace(':', '.')}`;
+
+  const rawSlots = isShift2
+    ? [
+        { jam: '15.00-16.30', isIsoma: false },
+        { jam: '16.30-17.30', isIsoma: false },
+        { jam: '17.30-18.00', isIsoma: false },
+        { jam: isomaSlot, isIsoma: true },
+        { jam: '19.00-20.00', isIsoma: false },
+        { jam: '20.00-21.00', isIsoma: false },
+        { jam: '21.00-22.15', isIsoma: false },
+        { jam: '22.15-23.00', isIsoma: false }
+      ]
+    : [
+        { jam: '08.00-10.30', isIsoma: false },
+        { jam: '10.30-11.30', isIsoma: false },
+        { jam: '11.30-11.50', isIsoma: false },
+        { jam: isomaSlot, isIsoma: true },
+        { jam: '13.00-13.15', isIsoma: false },
+        { jam: '13.15-14.00', isIsoma: false },
+        { jam: '14.00-15.40', isIsoma: false },
+        { jam: '15.40-16.00', isIsoma: false }
+      ];
+
+  return includeIsoma ? rawSlots : rawSlots.filter(s => !s.isIsoma);
 }

@@ -32,6 +32,10 @@
       </div>
 
       <div class="flex items-center gap-2">
+        <button id="btnToggleQrCard" type="button" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+          <span>QR HP</span>
+        </button>
         <span id="connectionStatusPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span> Belum Konek Sheet
         </span>
@@ -46,6 +50,28 @@
   </header>
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+
+    <!-- QR Code HP Card (Muncul pada Server Python Lokal) -->
+    <section id="qrConnectCard" class="hidden glass-card rounded-2xl p-4 border-indigo-200 bg-gradient-to-r from-indigo-50/90 to-sky-50/90">
+      <div class="flex flex-col sm:flex-row items-center gap-4">
+        <div class="bg-white p-2 rounded-2xl border border-indigo-200 shadow-sm shrink-0">
+          <img id="qrImageEl" src="/api/qr.png" alt="QR Code HP" class="w-32 h-32 rounded-lg object-contain" />
+        </div>
+        <div class="flex-1 space-y-1.5 text-center sm:text-left">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Akses HP via Wi-Fi Lokal</span>
+            <button id="btnCloseQrCard" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Sembunyikan</button>
+          </div>
+          <p class="text-sm font-bold text-slate-900">Scan QR ini dari kamera HP untuk bicara &amp; jurnaling langsung</p>
+          <p class="text-xs text-slate-600">
+            URL HP: <code id="qrHpUrlLabel" class="font-mono-time bg-white px-2 py-0.5 rounded border border-slate-200 text-indigo-700">https://...</code>
+          </p>
+          <p class="text-[11px] text-slate-500">
+            Jika muncul peringatan sertifikat lokal di Chrome HP, ketuk <strong>Lanjutan (Advanced) → Lanjutkan ke situs (Proceed)</strong> agar mikrofon HP aktif.
+          </p>
+        </div>
+      </div>
+    </section>
 
     <!-- Shift Status Card -->
     <section class="glass-card rounded-2xl p-4">
@@ -88,7 +114,7 @@
     </section>
 
     <!-- Navigation Tabs -->
-    <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-4 gap-1.5">
+    <nav class="glass-card rounded-2xl p-1.5 grid grid-cols-5 gap-1">
       <button id="tabBtn-voice" type="button">
         <i data-lucide="mic" class="w-4 h-4"></i>
         <span>Suara</span>
@@ -97,6 +123,11 @@
         <i data-lucide="list-checks" class="w-4 h-4"></i>
         <span>Alur</span>
         <span id="workflowCountBadge" class="ml-0.5 px-1.5 py-0.2 text-[10px] rounded-full bg-sky-500 text-white">0</span>
+      </button>
+      <button id="tabBtn-categories" type="button">
+        <i data-lucide="tags" class="w-4 h-4"></i>
+        <span>Kategori</span>
+        <span id="categoryCountBadge" class="ml-0.5 px-1.5 py-0.2 text-[10px] rounded-full bg-indigo-500 text-white">0</span>
       </button>
       <button id="tabBtn-sheet" type="button">
         <i data-lucide="table" class="w-4 h-4"></i>
@@ -115,17 +146,27 @@
           <h2 class="text-base font-bold text-slate-900">Rekam Pekerjaan via Suara</h2>
           <p class="text-xs text-slate-500">Ceritakan saja aktivitasmu hari ini dengan bahasa santai. Sistem akan menyusunnya jadi alur kerja RKH singkat dan natural.</p>
         </div>
-        <div class="flex items-center gap-3 text-xs">
-          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="inline-flex items-center gap-1.5 cursor-pointer select-none font-medium text-slate-700 mr-1">
             <input id="toggleIsoma" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600" />
-            Sisipkan ISOMA
+            ISOMA
           </label>
+          <select id="slotModeSelect" class="text-xs font-semibold bg-sky-50 text-sky-900 border border-sky-200 rounded-xl px-2.5 py-1.5">
+            <option value="flexible" selected>Pola: Sesuai Input (Poin Penting)</option>
+            <option value="7_slots">Pola: 7 Slot Jam RKH</option>
+          </select>
           <select id="defaultStatusSelect" class="text-xs font-semibold bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5">
             <option value="Done">Default: Done</option>
             <option value="In Progress">Default: In Progress</option>
             <option value="Pending">Default: Pending</option>
           </select>
         </div>
+      </div>
+
+      <!-- AI Status Indicator -->
+      <div id="aiVoiceStatusBanner" class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2 text-xs text-amber-900">
+        <span id="aiVoiceStatusText">Mode saat ini: <strong>Parser Lokal</strong> (untuk kalimat super berbobot &amp; dicek AI dulu, isi Gemini API Key di tab Atur).</span>
+        <button id="btnGoToAiSettings" type="button" class="font-bold underline text-amber-800 hover:text-amber-950">Atur Gemini Key</button>
       </div>
 
       <!-- Unsupported speech warning -->
@@ -135,17 +176,25 @@
 
       <!-- Mic Control Center -->
       <div class="flex flex-col items-center justify-center py-4 px-3 rounded-2xl bg-gradient-to-b from-slate-50 to-slate-100/70 border border-slate-200/80 space-y-3">
-        <button id="btnToggleMic" type="button"
-          class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg transition transform active:scale-95">
-          <i data-lucide="mic" class="w-5 h-5"></i>
-          <span id="micBtnLabel">Mulai Rekam Suara</span>
-        </button>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button id="btnToggleMic" type="button"
+            class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg transition transform active:scale-95">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+            <span id="micBtnLabel">Mulai Rekam Suara</span>
+          </button>
+
+          <button id="btnToggleAudioRec" type="button"
+            class="hidden inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg transition transform active:scale-95">
+            <i data-lucide="audio-lines" class="w-5 h-5"></i>
+            <span id="audioRecBtnLabel">Rekam Audio HP (AI)</span>
+          </button>
+        </div>
 
         <div id="voiceEq" class="hidden flex items-center gap-2 text-xs font-semibold text-rose-600">
           <div class="eq-bars flex items-end gap-1 h-6">
             <span></span><span></span><span></span><span></span><span></span>
           </div>
-          <span>Mikrofon aktif (Bahasa Indonesia)... silakan bicara</span>
+          <span id="voiceEqText">Mikrofon aktif (Bahasa Indonesia)... silakan bicara</span>
         </div>
 
         <p id="interimPreview" class="hidden text-xs italic text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl max-w-xl text-center"></p>
@@ -153,9 +202,12 @@
 
       <!-- Transcript Textarea -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
-          <label for="transcriptInput" class="text-xs font-bold text-slate-700">Hasil Catatan Suara (Bisa diedit / ditambah manual)</label>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="transcriptInput" class="text-xs font-bold text-slate-700">Hasil Catatan Suara / Ketikan (Bisa dirapikan AI lalu diedit langsung di sini)</label>
           <div class="flex items-center gap-2">
+            <button id="btnRestoreRawTranscript" type="button" class="hidden text-xs font-semibold text-amber-700 hover:text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg">
+              ↺ Teks Asli
+            </button>
             <button id="btnSampleVoice" type="button" class="text-xs font-semibold text-sky-600 hover:text-sky-800">
               Isi Contoh
             </button>
@@ -165,20 +217,30 @@
             </button>
           </div>
         </div>
-        <textarea id="transcriptInput" rows="5"
-          placeholder="Contoh bicara: Tadi pagi jam 8 sampai setengah 11 bantu ngopek box simcard sambil nunggu reload, terus siapin list top up harian, habis isoma jam 1 cabut dan pasang simcard simbank B3IDDCM007 rak 2 Bali..."
-          class="w-full rounded-2xl border border-slate-300 bg-white p-3.5 text-sm text-slate-800 focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 outline-none"></textarea>
+        <textarea id="transcriptInput" rows="6"
+          placeholder="Contoh bicara: Tadi pagi saya mengecek stok simcard dan top up box untuk dipakai di simbank, lalu mengecek kuota simbank pada rak 3 agar jika di atas 400 GB bisa dipakai di rak 2..."
+          class="w-full rounded-2xl border border-slate-300 bg-white p-3.5 text-sm leading-relaxed text-slate-800 focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 outline-none"></textarea>
+        <div id="refinedInputNotice" class="hidden flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs text-emerald-900">
+          <span id="refinedInputNoticeText">✓ Hasil generate sudah dimasukkan kembali ke kotak input di atas. Periksa atau edit bila perlu, lalu klik <strong>2. Buat Tabel RKH</strong>.</span>
+        </div>
       </div>
 
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
         <p class="text-[11px] text-slate-500">
-          Tips: Bisa rekam nyicil berkali-kali, teks baru otomatis ditambahkan ke belakang.
+          Alur: Tulis/rekam → <strong>1. Generate AI ke Input</strong> (cek &amp; edit poin penting) → <strong>2. Buat Tabel RKH</strong>.
         </p>
-        <button id="btnGenerateWorkflow" type="button"
-          class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-          <span>Generate Alur Kerja</span>
-        </button>
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <button id="btnRefineInputAi" type="button"
+            class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition">
+            <i data-lucide="wand-sparkles" class="w-4 h-4 text-amber-300"></i>
+            <span>1. Generate AI ke Input</span>
+          </button>
+          <button id="btnGenerateWorkflow" type="button"
+            class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+            <span>2. Buat Tabel RKH</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -187,7 +249,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-slate-900">Preview Alur Kerja RKH (PIC: Jovan)</h2>
-          <p class="text-xs text-slate-500">Diproses oleh: <strong id="workflowEngineBadge" class="text-slate-700">-</strong> • Edit langsung jika ada yang ingin disesuaikan.</p>
+          <p class="text-xs text-slate-500">Diproses oleh: <strong id="workflowEngineBadge" class="text-slate-700">-</strong> • Klik <strong>Jam</strong> di baris mana saja untuk ubah jam atau pecah baris.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button id="btnAddRow" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
@@ -213,6 +275,15 @@
 
       <!-- Table Preview -->
       <div id="workflowTableWrap" class="hidden space-y-4">
+        <div id="workflowSourceBox" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Poin Input Hasil Generate yang Diproses:</span>
+            <button id="btnBackToVoiceInput" type="button" class="text-xs font-bold text-sky-700 hover:text-sky-900">
+              ← Edit Teks Input
+            </button>
+          </div>
+          <pre id="workflowSourceText" class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-relaxed"></pre>
+        </div>
         <div class="overflow-x-auto rounded-xl border border-slate-200">
           <table class="w-full text-left border-collapse">
             <thead>
@@ -225,6 +296,7 @@
                 <th class="px-2 py-2.5 text-center">Target</th>
                 <th class="px-2 py-2.5 text-center">Realisasi</th>
                 <th class="px-2 py-2.5 text-center">Status</th>
+                <th class="px-2 py-2.5">Catatan</th>
                 <th class="px-2 py-2.5 text-right">Aksi</th>
               </tr>
             </thead>
@@ -248,6 +320,54 @@
           </button>
         </div>
       </div>
+    </section>
+
+    <!-- ==================== PANEL 2B: KATEGORI AKTIVITAS ==================== -->
+    <section id="panel-categories" class="hidden glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Kategori Aktivitas (Fokus Subjek)</h2>
+          <p class="text-xs text-slate-500">Subjek pekerjaan yang sama atau mirip otomatis memakai kategori lama; subjek baru otomatis disimpan rapi di sini.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnSyncCategoriesFromSheet" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Pelajari dari Sheet Jovan</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tambah Kategori Baru -->
+      <form id="addCategoryForm" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+        <div class="sm:col-span-5">
+          <label for="newCategoryNameInput" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Kategori Aktivitas</label>
+          <input id="newCategoryNameInput" type="text" placeholder="Contoh: Pemasangan simcard"
+            class="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 focus:border-indigo-500 outline-none" />
+        </div>
+        <div class="sm:col-span-5">
+          <label for="newCategoryKeywordsInput" class="block text-[11px] font-bold text-slate-700 mb-1">Kata Kunci Subjek (Opsional, pisah koma)</label>
+          <input id="newCategoryKeywordsInput" type="text" placeholder="Contoh: pasang, mounting, simcard"
+            class="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 focus:border-indigo-500 outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full px-3 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            + Tambah
+          </button>
+        </div>
+      </form>
+
+      <!-- Pencarian -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="relative flex-1 min-w-[200px]">
+          <input id="categorySearchInput" type="text" placeholder="Cari kategori atau kata kunci subjek..."
+            class="w-full text-xs bg-white border border-slate-300 rounded-xl px-3 py-2 focus:border-sky-500 outline-none" />
+        </div>
+        <span id="categorySummaryLabel" class="text-xs font-semibold text-slate-500">0 kategori tersimpan</span>
+      </div>
+
+      <!-- Daftar Kategori -->
+      <div id="categoriesListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
     </section>
 
     <!-- ==================== PANEL 3: RIWAYAT SHEET JOVAN ==================== -->
@@ -281,13 +401,14 @@
               <th class="px-2 py-2.5 text-center">Jam</th>
               <th class="px-2 py-2.5">Aktivitas</th>
               <th class="px-2 py-2.5">Uraian</th>
+              <th class="px-2 py-2.5">Catatan</th>
               <th class="px-2 py-2.5 text-center">Realisasi</th>
               <th class="px-2 py-2.5 text-center">Status</th>
             </tr>
           </thead>
           <tbody id="sheetHistoryTbody">
             <tr>
-              <td colspan="7" class="text-center py-8 text-slate-400 text-xs">Klik tombol "Muat" untuk mengambil data dari sheet Jovan.</td>
+              <td colspan="8" class="text-center py-8 text-slate-400 text-xs">Klik tombol "Muat" untuk mengambil data dari sheet Jovan.</td>
             </tr>
           </tbody>
         </table>
@@ -307,9 +428,28 @@
       </div>
 
       <form id="settingsForm" class="space-y-5">
+        <!-- Local Python Direct Google Sheets OAuth (Tanpa Kode di Sheet Bos) -->
+        <div id="localGoogleAuthCard" class="hidden p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-900">Mode Lokal Python: Koneksi Langsung Tanpa Kode di Sheet Bos</h3>
+            <span id="googleOauthBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Belum Login</span>
+          </div>
+          <p id="googleOauthStatusText" class="text-xs text-slate-700">
+            Letakkan file <code>credentials.json</code> (OAuth Desktop dari Google Cloud Console Anda sendiri) di folder proyek, lalu klik tombol di bawah untuk login sekali memakai akun Google Anda. Tidak ada kode apa pun yang ditaruh di Google Sheet bos Anda.
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btnGoogleOauthLogin" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+              Login Akun Google (OAuth)
+            </button>
+            <button id="btnLocalPingTest" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm">
+              Tes Koneksi Sheet Jovan
+            </button>
+          </div>
+        </div>
+
         <!-- Google Apps Script Connection -->
-        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Koneksi Google Sheets (Khusus Tab Jovan)</h3>
+        <div id="appsScriptSettingsBlock" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">1. Koneksi Google Sheets Cadangan (Apps Script)</h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
@@ -354,7 +494,7 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-500">
-            Rekomendasi keamanan: Simpan <code>GEMINI_API_KEY</code> di Script Properties Google Apps Script dan pilih <strong>Otomatis / Proxy</strong> agar API key tidak tersimpan di browser maupun repo Vercel/GitHub.
+            Jika menjalankan Server Python Lokal, masukkan <code>GEMINI_API_KEY</code> di kolom di atas lalu klik <strong>Simpan Semua Pengaturan</strong> agar langsung aktif di Laptop &amp; HP. Jika memakai mode statis/Vercel, simpan key di Script Properties Google Apps Script atau pilih Mode Direct.
           </p>
         </div>
 
@@ -447,6 +587,89 @@
 
   </main>
 
-  <script type="module" src="js/app.js"></script>
+  <!-- Modal Edit Jam Per Baris -->
+  <div id="timeEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Atur Jam Pekerjaan</h3>
+          <p id="timeModalTaskTitle" class="text-xs text-slate-500 mt-0.5 line-clamp-1">-</p>
+        </div>
+        <button id="btnCloseTimeModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1.5">
+          <label for="modalStartTime" class="block text-xs font-bold text-slate-700">Jam Mulai</label>
+          <input id="modalStartTime" type="time" class="w-full font-mono-time text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:border-sky-500 outline-none" />
+          <div class="flex gap-1.5">
+            <button type="button" data-nudge="start:-15" class="time-nudge-btn flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">-15m</button>
+            <button type="button" data-nudge="start:+15" class="time-nudge-btn flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+15m</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="modalEndTime" class="block text-xs font-bold text-slate-700">Jam Selesai</label>
+          <input id="modalEndTime" type="time" class="w-full font-mono-time text-sm font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:border-sky-500 outline-none" />
+          <div class="flex gap-1.5">
+            <button type="button" data-nudge="end:-15" class="time-nudge-btn flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">-15m</button>
+            <button type="button" data-nudge="end:+15" class="time-nudge-btn flex-1 py-1 text-[11px] font-bold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">+15m</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-sky-50 border border-sky-200 text-xs">
+        <span class="font-semibold text-sky-900">Durasi Slot:</span>
+        <strong id="modalDurationPreview" class="font-mono-time text-sky-700">-</strong>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+        <input id="modalCascadeCheck" type="checkbox" checked class="w-4 h-4 rounded accent-sky-600" />
+        <span>Otomatis geser jam baris berikutnya agar nyambung rapi</span>
+      </label>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+        <button id="btnSplitRowTime" type="button" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
+          Pecah Jadi 2 Baris
+        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnCancelTimeModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+            Batal
+          </button>
+          <button id="btnApplyTimeModal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow">
+            Terapkan Jam
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Kategori -->
+  <div id="categoryEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Edit Kategori Aktivitas</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Rapikan nama kategori atau tambahkan kata kunci subjeknya.</p>
+        </div>
+        <button id="btnCloseCategoryModal" type="button" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="editCategoryNameInput" class="block text-xs font-bold text-slate-700 mb-1">Nama Kategori</label>
+          <input id="editCategoryNameInput" type="text" class="w-full text-sm font-semibold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:border-indigo-500 outline-none" />
+        </div>
+        <div>
+          <label for="editCategoryKeywordsInput" class="block text-xs font-bold text-slate-700 mb-1">Kata Kunci Subjek (pisah koma)</label>
+          <input id="editCategoryKeywordsInput" type="text" class="w-full text-xs bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:bg-white focus:border-indigo-500 outline-none" />
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+        <button id="btnCancelCategoryModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Batal</button>
+        <button id="btnSaveCategoryModal" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js?v=20261127d"></script>
 </body>
 </html>

@@ -283,15 +283,30 @@ function saveJovanEntries_(payload) {
 
   // Hitung baris mulai tulis setelah baris terakhir yang terisi
   let lastFilledRow = findLastContentRow_(sheet);
-  const startRow = Math.max(lastFilledRow + 1, CONFIG.HEADER_ROWS + 1);
 
-  // Jika mode append dan tanggal sudah ada di blok terakhir, kita tetap lanjutkan penomoran atau mulai dari 1
+  // Jika mode append dan tanggal sudah ada di blok terakhir secara berurutan, lanjutkan tanpa jarak baris
   let startingNo = 1;
+  let isContiguousSameDate = false;
   if (mode === 'append') {
     const existingSameDate = findDateRowBlock_(sheet, tanggal);
     if (existingSameDate.rows.length > 0) {
       startingNo = existingSameDate.rows.length + 1;
+      const minEx = existingSameDate.rows[0];
+      const maxEx = existingSameDate.rows[existingSameDate.rows.length - 1];
+      isContiguousSameDate = (maxEx === lastFilledRow && (maxEx - minEx + 1) === existingSameDate.rows.length);
     }
+  }
+
+  let startRow;
+  let spacerRow = null;
+  if (lastFilledRow <= CONFIG.HEADER_ROWS) {
+    startRow = CONFIG.HEADER_ROWS + 1;
+  } else if (isContiguousSameDate) {
+    startRow = lastFilledRow + 1;
+  } else {
+    // Beri jarak 1 baris kosong sebelum blok penginputan data baru
+    spacerRow = lastFilledRow + 1;
+    startRow = lastFilledRow + 2;
   }
 
   const rowsData = [];
@@ -318,15 +333,24 @@ function saveJovanEntries_(payload) {
         startingNo + i,
         i === 0 ? tanggal : '',
         jam,
-        sanitizeText_(item.aktivitas, 180),
-        sanitizeText_(item.uraian, 500),
+        sanitizeText_(item.aktivitas, 300, true),
+        sanitizeText_(item.uraian, 1500, true),
         'Jovan', // PIC selalu dikunci ke Jovan
         sanitizeText_(item.target || '100%', 30),
         sanitizeText_(item.realisasi || 'Selesai', 60),
         normalizeStatus_(item.status),
-        sanitizeText_(item.catatan || '', 250)
+        sanitizeText_(item.catatan || '', 1000, true)
       ]);
     }
+  }
+
+  // Jika ada baris jarak (spacer), pastikan benar-benar kosong & bersih dari format/border lama
+  if (spacerRow !== null) {
+    sheet.getRange(spacerRow, 1, 1, 10)
+      .breakApart()
+      .clearContent()
+      .clearFormat()
+      .clearDataValidations();
   }
 
   const numRows = rowsData.length;
@@ -384,8 +408,8 @@ function saveJovanEntries_(payload) {
   // Merge kolom Tanggal (B) untuk blok tanggal yang baru ditulis (atau gabung jika append pada tanggal terakhir yang sama)
   mergeTanggalBlock_(sheet, tanggal, startRow, numRows, mode);
 
-  // Tambah tinggi baris agar nyaman dibaca
-  sheet.setRowHeightsForced(startRow, numRows, 24);
+  // Auto-fit tinggi baris agar teks panjang / multi-baris di Aktivitas, Uraian, & Catatan terlihat utuh
+  adjustRowHeightsForWrap_(sheet, startRow, numRows, rowsData, items);
 
   return {
     ok: true,
@@ -419,7 +443,10 @@ function updateJovanRowStatus_(payload) {
   applyStatusColor_(statusCell, status);
 
   if (payload.catatan !== undefined) {
-    sheet.getRange(rowNumber, 10).setValue(sanitizeText_(payload.catatan, 250));
+    const cleanCatatan = sanitizeText_(payload.catatan, 1000, true);
+    sheet.getRange(rowNumber, 10).setValue(cleanCatatan).setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+    const rowVals = sheet.getRange(rowNumber, 1, 1, 10).getValues();
+    adjustRowHeightsForWrap_(sheet, rowNumber, 1, rowVals, [{ isIsoma: false }]);
   }
 
   return {
@@ -663,8 +690,96 @@ function formatSheetDate_(val) {
   return String(val || '').trim();
 }
 
-function sanitizeText_(val, maxLen) {
-  const str = String(val || '').replace(/[\r\n]+/g, ' ').trim();
+function countWrappedLines_(text, colPixelWidth) {
+  const s = String(text || '').trim();
+  if (!s) return 1;
+  const usablePx = Math.max(48, (colPixelWidth || 265) - 10);
+  const charsPerLine = Math.max(10, Math.floor(usablePx / 7.2));
+  const paras = s.split('\n');
+  let totalLines = 0;
+
+  for (let pIdx = 0; pIdx < paras.length; pIdx++) {
+    const p = paras[pIdx].trim();
+    if (!p) {
+      totalLines += 1;
+      continue;
+    }
+    const words = p.split(/\s+/);
+    let lineLen = 0;
+    let linesForPara = 1;
+    for (let wIdx = 0; wIdx < words.length; wIdx++) {
+      const w = words[wIdx];
+      if (w.length > charsPerLine) {
+        if (lineLen > 0) {
+          linesForPara += 1;
+          lineLen = 0;
+        }
+        const extra = Math.ceil(w.length / charsPerLine);
+        linesForPara += Math.max(0, extra - 1);
+        lineLen = w.length % charsPerLine || charsPerLine;
+      } else if (lineLen === 0) {
+        lineLen = w.length;
+      } else if (lineLen + 1 + w.length <= charsPerLine) {
+        lineLen += 1 + w.length;
+      } else {
+        linesForPara += 1;
+        lineLen = w.length;
+      }
+    }
+    totalLines += linesForPara;
+  }
+  return Math.max(1, totalLines);
+}
+
+function adjustRowHeightsForWrap_(sheet, startRow, numRows, rowsData, items) {
+  try {
+    sheet.autoResizeRows(startRow, numRows);
+  } catch (e) {
+    // Abaikan jika autoResizeRows gagal, lanjut fallback estimasi
+  }
+  const widthD = sheet.getColumnWidth(4) || 265;
+  const widthE = sheet.getColumnWidth(5) || 413;
+  const widthJ = sheet.getColumnWidth(10) || 265;
+
+  for (let i = 0; i < numRows; i++) {
+    const r = startRow + i;
+    const isIsoma = Boolean(items && items[i] && items[i].isIsoma);
+    const row = rowsData && rowsData[i] ? rowsData[i] : [];
+    let estPx = 24;
+    if (!isIsoma) {
+      const linesD = countWrappedLines_(row[3], widthD);
+      const linesE = countWrappedLines_(row[4], widthE);
+      const linesJ = countWrappedLines_(row[9], widthJ);
+      const maxLines = Math.max(1, linesD, linesE, linesJ);
+      if (maxLines > 1) {
+        estPx = Math.max(24, Math.ceil(maxLines * 19 + 8));
+      }
+    }
+    const curPx = sheet.getRowHeight(r) || 0;
+    if (curPx < estPx) {
+      sheet.setRowHeight(r, estPx);
+    }
+  }
+}
+
+function sanitizeText_(val, maxLen, preserveNewlines) {
+  const raw = String(val || '');
+  if (!preserveNewlines) {
+    const str = raw.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return str.length > maxLen ? str.slice(0, maxLen) : str;
+  }
+  const lines = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').map(function(line) {
+    return line.replace(/\s+/g, ' ').trim();
+  });
+  while (lines.length && !lines[0]) lines.shift();
+  while (lines.length && !lines[lines.length - 1]) lines.pop();
+  const compact = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i] || (compact.length && compact[compact.length - 1] !== '')) {
+      compact.push(lines[i]);
+    }
+  }
+  const str = compact.join('\n').trim();
   return str.length > maxLen ? str.slice(0, maxLen) : str;
 }
 

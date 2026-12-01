@@ -14,6 +14,7 @@ export class VoiceEngine {
     this.recognition = null;
     this.isListening = false;
     this.manualStop = false;
+    this.fatalError = false;
     this.lastFinalChunk = '';
     this.lastFinalAt = 0;
   }
@@ -31,6 +32,7 @@ export class VoiceEngine {
     if (this.isListening) return true;
 
     this.manualStop = false;
+    this.fatalError = false;
     this.recognition = new this.SpeechRecognition();
     this.recognition.lang = 'id-ID';
     this.recognition.continuous = true;
@@ -68,10 +70,14 @@ export class VoiceEngine {
       if (code === 'no-speech') {
         return; // Abaikan jeda hening sesaat
       }
-      if (code === 'not-allowed' || code === 'service-not-allowed') {
+      if (code === 'not-allowed' || code === 'service-not-allowed' || code === 'network' || code === 'audio-capture') {
+        this.fatalError = true;
         this.manualStop = true;
         this.stop();
-        this.onError('Izin mikrofon ditolak. Aktifkan izin mikrofon di browser lalu coba lagi.');
+        const msg = code === 'not-allowed' || code === 'service-not-allowed'
+          ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon di browser lalu coba lagi.'
+          : `Kendala mikrofon (${code}). Coba gunakan tombol "Rekam Audio HP (AI)" atau ketik manual.`;
+        this.onError(msg);
         return;
       }
       if (code === 'aborted' && this.manualStop) {
@@ -82,8 +88,22 @@ export class VoiceEngine {
 
     this.recognition.onend = () => {
       this.onInterim('');
-      // Jika berhenti otomatis karena timeout browser padahal user belum klik Stop,
-      // hentikan dengan rapi agar tidak looping aneh di Android.
+      // Untuk rekam 1 kali panjang: otomatis lanjut jika berhenti karena jeda napas dan user belum klik Stop
+      if (!this.manualStop && !this.fatalError) {
+        setTimeout(() => {
+          if (!this.manualStop && !this.fatalError && this.recognition) {
+            try {
+              this.recognition.start();
+              return;
+            } catch {
+              // Jatuh ke stop bersih
+            }
+          }
+          this.isListening = false;
+          this.onStateChange(false);
+        }, 220);
+        return;
+      }
       this.isListening = false;
       this.onStateChange(false);
     };
@@ -119,5 +139,96 @@ export class VoiceEngine {
       return false;
     }
     return this.start();
+  }
+}
+
+/**
+ * Fallback/HP Audio Recorder berbasis MediaRecorder -> dikirim ke Python Gemini Audio API.
+ * Berjalan handal di Chrome Android / Safari iOS via HTTPS lokal meskipun Web Speech API dibatasi.
+ */
+export class AudioRecorderEngine {
+  constructor({ onStateChange, onAudioReady, onError }) {
+    this.onStateChange = onStateChange || (() => {});
+    this.onAudioReady = onAudioReady || (() => {});
+    this.onError = onError || (() => {});
+    this.mediaRecorder = null;
+    this.stream = null;
+    this.chunks = [];
+    this.isRecording = false;
+  }
+
+  isSupported() {
+    return Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  }
+
+  async start() {
+    if (!this.isSupported()) {
+      this.onError('Mikrofon MediaRecorder tidak tersedia di browser ini (pastikan buka lewat HTTPS atau localhost).');
+      return false;
+    }
+    if (this.isRecording) return true;
+
+    try {
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+        ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+
+      this.chunks = [];
+      this.mediaRecorder = mimeType
+        ? new MediaRecorder(this.stream, { mimeType })
+        : new MediaRecorder(this.stream);
+
+      this.mediaRecorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) this.chunks.push(e.data);
+      };
+
+      this.mediaRecorder.onstop = () => {
+        const finalMime = this.mediaRecorder?.mimeType || 'audio/webm';
+        const blob = new Blob(this.chunks, { type: finalMime });
+        this._cleanupStream();
+        this.isRecording = false;
+        this.onStateChange(false);
+        if (blob.size > 0) {
+          this.onAudioReady(blob);
+        }
+      };
+
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.onStateChange(true);
+      return true;
+    } catch (err) {
+      this._cleanupStream();
+      this.isRecording = false;
+      this.onStateChange(false);
+      this.onError('Gagal mengakses mikrofon HP: ' + (err.message || err));
+      return false;
+    }
+  }
+
+  stop() {
+    if (this.mediaRecorder && this.isRecording && this.mediaRecorder.state !== 'inactive') {
+      this.mediaRecorder.stop();
+    } else {
+      this._cleanupStream();
+      this.isRecording = false;
+      this.onStateChange(false);
+    }
+  }
+
+  toggle() {
+    if (this.isRecording) {
+      this.stop();
+      return false;
+    }
+    return this.start();
+  }
+
+  _cleanupStream() {
+    if (this.stream) {
+      this.stream.getTracks().forEach(t => t.stop());
+      this.stream = null;
+    }
   }
 }

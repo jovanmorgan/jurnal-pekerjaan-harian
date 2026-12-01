@@ -1,72 +1,49 @@
 # RKH VoiceFlow — Jovan (GST Denpasar)
 
-Aplikasi web mobile-first untuk mencatat aktivitas kerja harian menggunakan **suara (Speech-to-Text Bahasa Indonesia)**, menyusunnya menjadi **alur kerja harian yang rapi, singkat, dan natural** sesuai jadwal shift **Jovan**, lalu mengirimnya **langsung ke Google Sheet tab `Jovan`** tanpa menyentuh tab shift milik rekan lain (`Omi`, `Felix`, `Novi`, `Elga`, `Amin`).
+Aplikasi jurnal pekerjaan harian berbasis suara yang berjalan **100% lokal di Python** (tanpa Vercel/hosting publik), dilengkapi **QR Code untuk akses langsung dari HP** serta koneksi **langsung ke Google Sheet tab `Jovan` tanpa perlu menulis kode apa pun di Google Sheet milik bos**.
 
 ---
 
 ## Fitur Utama
 
-1. **Deteksi Otomatis Shift Jovan (WITA)**
-   - **Senin – Rabu**: `SHIFT 2` (`15.00 - 23.00`, ISOMA default `18.00 - 19.00`)
+1. **Berjalan Lokal di Python + QR Code HP (HTTPS Lokal, Port Unik)**
+   - Menjalankan server laptop (`http://127.0.0.1:38420`) sekaligus endpoint HTTPS lokal (`https://<IP-WiFi>:38443`) dengan port unik & fallback port otomatis agar tidak bentrok dengan server lain.
+   - Mendukung **Rekam Suara Live (Web Speech API)** dan **Rekam Audio HP (AI)** yang mengirim suara langsung ke Gemini 2.5 Flash untuk ditranskripsi & disusun otomatis.
+2. **Tanpa Kode di Google Sheet Bos (Direct Google Sheets API via OAuth2)**
+   - Menghubungkan langsung ke Google Sheet `RKH GST Denpasar` (khusus tab **`Jovan`**) memakai akun Google Anda sendiri yang sudah punya akses Editor — **tidak meninggalkan skrip `Code.gs` di spreadsheet bos**.
+   - *(Opsional)* Tetap menyediakan dukungan cadangan Apps Script jika belum sempat membuat `credentials.json`.
+3. **Deteksi Otomatis Shift Jovan (WITA)**
+   - **Senin – Rabu**: `SHIFT 2` (`15.00 - 23.00`, ISOMA `18.00 - 19.00`)
    - **Kamis – Sabtu**: `SHIFT 1` (`08.00 - 16.00`, ISOMA `12.00 - 13.00`)
-   - **Minggu**: `LIBUR` (bisa di-override manual jika masuk lembur/tukar shift)
-2. **Input Suara ke Alur Kerja (Voice-to-Workflow)**
-   - Rekam langsung dengan suara bahasa Indonesia sehari-hari (`id-ID`).
-   - AI Gemini (atau Parser Lokal Cerdas jika tanpa API key) merapikan ejaan, menyusun jam berurutan + menyisipkan `ISOMA`, dengan gaya bahasa singkat & natural (tidak kaku seperti buatan AI).
-3. **Isolasi Ketat Khusus Sheet `Jovan`**
-   - Backend Google Apps Script mengunci target penulisan **hanya pada sheet bernama `Jovan`** di spreadsheet `RKH GST Denpasar`.
-   - Format tabel mengikuti template asli: merge kolom `Tanggal` berwarna biru, kolom `Jam` (`08.00-10.30`), baris `ISOMA` abu-abu, dropdown `Status` (`Done` hijau), serta `PIC` otomatis `Jovan`.
-4. **Siap Hosting Gratis di GitHub Pages**
-   - Tanpa build step (`zero-build`), cukup push ke GitHub dan aktifkan GitHub Pages!
+   - **Minggu**: `LIBUR` (bisa di-override manual jika masuk lembur)
 
 ---
 
-## Langkah 1: Pasang Backend di Google Sheets (`Code.gs`)
+## Cara Pakai Mode Lokal Python (Tanpa Hosting & Tanpa Kode di Sheet)
 
-1. Buka Google Sheet **RKH GST Denpasar**:
-   `https://docs.google.com/spreadsheets/d/1OjPVHwbHFZ87wUo0qhcoHV3NEepKE0ON4dsuBVxRZBo/edit?gid=1338471299#gid=1338471299`
-2. Klik menu **Ekstensi** → **Apps Script**.
-3. Hapus kode bawaan di `Code.gs`, lalu salin & tempel seluruh isi file [`apps-script/Code.gs`](apps-script/Code.gs). Klik **Simpan** (`Ctrl + S`).
-4. Pilih fungsi **`setupAwal`** pada dropdown di toolbar atas lalu klik **Jalankan** (*Run*).
-   - Saat diminta izin (*Review permissions*), pilih akun Google Anda → **Lanjutan (Advanced)** → **Buka ... (unsafe)** → **Izinkan**.
-5. Lihat **Execution Log** di bawah: salin kode **`APP_TOKEN`** yang muncul (misalnya `jovan-rkh-xxxxxxxx`).
-6. *(Opsional tapi disarankan untuk AI yang lebih rapi & aman)*:
-   - Buka **Project Settings** (ikon roda gigi di kiri Apps Script) → **Script Properties** → **Add script property**:
-     - Property: `GEMINI_API_KEY`
-     - Value: API key Gemini gratis dari Google AI Studio (`aistudio.google.com`).
-7. Klik tombol biru **Terapkan (Deploy)** → **Deployment baru (New deployment)**:
-   - Jenis: **Aplikasi web (Web app)**
-   - Jalankan sebagai (*Execute as*): **Saya (Me)**
-   - Yang memiliki akses (*Who has access*): **Siapa saja (Anyone)**
-   - Klik **Terapkan**, lalu salin **URL Aplikasi Web** (`https://script.google.com/macros/s/.../exec`).
+### 1. Instalasi (Cukup 1x)
+Pastikan Python 3.10+ sudah terpasang, lalu jalankan:
+```bash
+pip install -r requirements.txt
+```
 
----
+### 2. Menjalankan Aplikasi & QR Code HP
+Klik ganda **`start_rkh.bat`** atau jalankan di terminal:
+```bash
+python server.py
+```
+- Di terminal dan di halaman Laptop (`http://127.0.0.1:38420`) akan muncul **QR Code HP** (`https://<IP-WiFi-Anda>:38443`).
+- Scan QR Code dari kamera HP (pastikan Laptop & HP di Wi-Fi yang sama).
+- Jika di Chrome HP muncul peringatan sertifikat lokal, ketuk **Lanjutan (Advanced) → Lanjutkan ke situs (Proceed)**.
 
-## Langkah 2: Hosting ke Vercel (atau GitHub Pages)
+### 3. Hubungkan Akun Google Anda (Tanpa Menulis Kode di Sheet Bos)
+1. Buka [Google Cloud Console](https://console.cloud.google.com/) menggunakan **akun Google pribadi Anda** (yang sudah bisa edit tab `Jovan`).
+2. Buat project baru → aktifkan **Google Sheets API**.
+3. Masuk ke **APIs & Services → OAuth consent screen** (External, tambahkan email Anda di **Test users**).
+4. Masuk ke **Credentials → Create Credentials → OAuth client ID → Desktop app** → klik **Download JSON** → simpan ke folder proyek ini dengan nama **`credentials.json`**.
+5. Di aplikasi web tab **Atur**, klik **Login Akun Google (OAuth)** → izinkan akses sekali. File `token.json` tersimpan lokal di laptop Anda.
+   *(Anda dapat menghapus skrip `Code.gs` di Google Sheet bos jika tidak ingin ada kode di spreadsheet tersebut.)*
 
-### Opsi A: Hosting di Vercel *(Direkomendasikan)*
-1. Push folder proyek ini ke repository GitHub Anda (`main`).
-2. Login ke [vercel.com](https://vercel.com) → klik **Add New... → Project** → pilih repository GitHub tersebut.
-3. Pada pengaturan deploy:
-   - **Framework Preset:** `Other`
-   - **Build Command:** *(biarkan kosong)*
-   - **Output Directory:** `.` *(atau biarkan default, `vercel.json` sudah disiapkan)*
-4. Klik **Deploy**. Dalam ±30 detik aplikasi langsung live dengan HTTPS (misalnya `https://rkh-jovan.vercel.app`), siap untuk Speech-to-Text di laptop maupun HP!
-
-*(Alternatif lewat terminal tanpa GitHub: `npx vercel --prod` dari folder proyek ini).*
-
-### Opsi B: Hosting di GitHub Pages
-1. Buka repository di GitHub → **Settings** → **Pages**.
-2. Pada **Build and deployment**, pilih **Source: Deploy from a branch** (`main` / `/root`) atau **GitHub Actions** (`.github/workflows/pages.yml` sudah tersedia).
-
----
-
-## Langkah 3: Hubungkan Aplikasi ke Google Sheet (`Code.gs`)
-
-1. Buka URL **Vercel** (atau GitHub Pages) Anda di browser Chrome Desktop / Chrome Android.
-2. Masuk ke tab **Atur (Pengaturan)**.
-3. Masukkan:
-   - **URL Web App Google Apps Script**
-   - **APP_TOKEN**
-4. Klik **Simpan & Tes Koneksi Sheet**. Pastikan muncul notifikasi sukses: *Terhubung ke sheet "Jovan" pada RKH GST Denpasar*.
-5. *(Opsional)* Klik **Salin Link Setup HP** lalu kirim ke WhatsApp pribadi untuk membuka pengaturan yang sama secara instan di HP.
+### 4. Pasang Gemini API Key (Opsional untuk AI Penghalus Suara & Audio HP)
+- Buka tab **Atur** di aplikasi → masukkan **Gemini API Key** Anda → klik **Simpan Semua Pengaturan**.
+- Key disimpan di `local_config.json` di laptop Anda (sudah masuk `.gitignore`, aman tidak ikut ke GitHub) dan otomatis berlaku juga saat Anda mengakses dari HP!
